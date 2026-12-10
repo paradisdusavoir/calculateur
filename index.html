@@ -3,99 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#3A2416">
 <title>Calculateur</title>
 <meta name="apple-mobile-web-app-title" content="Calculateur">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
-  /* VOICE: iOS Calculette, calme et précise
-     IDEA: une liste groupée de l'app Réglages iOS
-     PICTURE: les trois lignes de calcul elles-mêmes, résultat en grand à droite
-     COLOUR/TYPE: gris système iOS, bleu système, vert/rouge pour +/−, police SF
-     LAYOUT: une colonne, cartes arrondies, total général en bas */
-  :root{color-scheme:light dark;
-    --bg:light-dark(#F2F2F7,#000); --card:light-dark(#FFF,#1C1C1E); --field:light-dark(#F2F2F7,#2C2C2E);
-    --label:light-dark(#000,#FFF); --sec:light-dark(#6E6E73,#98989F);
-    --blue:light-dark(#007AFF,#0A84FF); --green:light-dark(#248A3D,#30D158); --red:light-dark(#D70015,#FF453A);
-    --seg:light-dark(#E3E3E8,#2C2C2E); --segOn:light-dark(#FFF,#636366);
+  /* VOICE: keynote Apple, sombre et doré, calme et précis
+     IDEA: le style validé des carrousels Paradis du savoir appliqué à un outil de chantier
+     PICTURE: le total général en grand, en dégradé doré, avec sa barre de répartition
+     COLOUR/TYPE: noir chaud #0C0907, halos ambre #E2793A et or #EBC27C, dégradé #FBE3B4→#EDB86A→#E2793A ; Inter + Lora italique
+     LAYOUT: une colonne, cartes de verre fumé, barre « Total » collée en bas pendant la saisie */
+  :root{color-scheme:dark;
+    --bg:#24160F; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.09); --field:rgba(255,255,255,.06);
+    --label:#F4ECE0; --sec:rgba(244,236,224,.62); --ter:rgba(244,236,224,.32);
+    --gold:#EBC27C; --gold2:#E8C178; --pale:#FBE3B4; --amber:#E2793A; --red:#FF7A59; --bronze:#9C7A55;
+    --blue:var(--gold); --green:var(--gold);
+    --grad:linear-gradient(100deg,#FBE3B4,#EDB86A 40%,#E2793A);
+    --bar:rgba(40,24,18,.72); --sep:rgba(255,255,255,.08);
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
   }
-  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
   *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--label);
-    font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
-    -webkit-font-smoothing:antialiased}
-  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-  h1{font:700 34px/1.1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:.01em;margin:0 4px 6px}
+  html{background:var(--bg)}
+  body{margin:0;min-height:100vh;background:transparent;color:var(--label);font:17px/1.3 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;position:relative}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(70% 45% at 90% -5%,rgba(240,130,60,.62),transparent 70%),
+               radial-gradient(60% 40% at -5% 25%,rgba(235,194,124,.30),transparent 70%),
+               radial-gradient(80% 50% at 100% 75%,rgba(160,50,85,.48),transparent 70%),
+               radial-gradient(70% 45% at 0% 105%,rgba(226,121,58,.40),transparent 70%),
+               linear-gradient(165deg,#4A2A17 0%,#2C1911 32%,#2A1424 68%,#3A1C14 100%)}
+  body::after{content:"";position:absolute;left:0;right:0;top:0;height:520px;z-index:-1;pointer-events:none;opacity:.06;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23EBC27C' stroke-width='1'%3E%3Cpath d='M32 6l7.6 18.4L58 32l-18.4 7.6L32 58l-7.6-18.4L6 32l18.4-7.6z'/%3E%3Crect x='17' y='17' width='30' height='30' transform='rotate(45 32 32)'/%3E%3Crect x='17' y='17' width='30' height='30'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px;
+    -webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+  button{font:inherit;color:inherit}
+  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+  h1{font:800 38px/1.05 var(--sans);letter-spacing:-.04em;margin:0 4px 6px}
+  h1 em{font:italic 500 38px/1 "Lora",Georgia,serif;letter-spacing:-.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{color:var(--sec);font-size:15px;margin:0 4px 22px}
+  h2{font-size:13px;font-weight:500;color:var(--sec);margin:28px 16px 8px}
 
-  .head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 16px 6px;
-    color:var(--sec);font-size:13px}
-  .head span:nth-child(2){text-align:center}
-  .head span:last-child{text-align:right}
+  .head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 7px;color:var(--ter);font-size:13px;font-weight:500}
+  .head span:nth-child(2){text-align:center}.head span:last-child{text-align:right}
 
-  .card{background:var(--card);border-radius:12px;margin-bottom:14px;overflow:hidden}
-  .row{padding:12px 16px 14px}
-  .name{font-weight:600;font-size:17px;margin-bottom:10px}
-  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:stretch}
+  .card,.subt,.result,.group{background:var(--card);border:1px solid var(--line);border-radius:22px;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .card{margin-bottom:12px;padding:14px 16px 16px}
+  .name{font-weight:600;letter-spacing:-.01em;margin-bottom:11px;display:flex;justify-content:space-between;align-items:baseline}
+  .name small{font-weight:400;font-size:13px;color:var(--sec)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
 
-  .field{position:relative;background:var(--field);border-radius:10px;display:flex;align-items:center;height:44px}
-  .field input{all:unset;width:100%;height:100%;padding:0 26px 0 12px;font-size:17px;
-    font-variant-numeric:tabular-nums;color:var(--label)}
+  .field{position:relative;background:var(--field);border:1px solid transparent;border-radius:13px;display:flex;align-items:center;height:46px;transition:border-color .15s,background .15s}
+  .field:focus-within{border-color:var(--gold);background:rgba(235,194,124,.08)}
+  .field input{all:unset;width:100%;height:100%;padding:0 24px 0 12px;font:500 17px var(--sans);font-variant-numeric:tabular-nums;color:var(--label);caret-color:var(--gold)}
+  .field input::placeholder{color:var(--ter)}
   .field .unit{position:absolute;right:10px;color:var(--sec);pointer-events:none}
-  .field input:focus{box-shadow:inset 0 0 0 2px var(--blue);border-radius:10px}
+  .pf input{text-align:center;padding:0 22px}
+  .pf .minus{position:absolute;left:10px;color:var(--amber);font-weight:700;pointer-events:none}
+  .tag{height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:rgba(226,121,58,.1);color:var(--amber);font-weight:600;font-size:15px}
+  .res{text-align:right}
+  .res .total{font:700 19px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .res .diff{font-size:13px;margin-top:5px;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap;min-height:16px}
 
-  .pct{display:flex;flex-direction:column;gap:6px}
-  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--seg);border-radius:9px;padding:2px;height:32px}
-  .seg button{all:unset;text-align:center;border-radius:7px;font-weight:600;font-size:17px;
-    color:var(--sec);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
-  .seg button[aria-pressed="true"]{background:var(--segOn);color:var(--label);
-    box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-  .seg button.plus[aria-pressed="true"]{color:var(--green)}
-  .seg button.minus[aria-pressed="true"]{color:var(--red)}
-  .seg button:focus-visible{outline:2px solid var(--blue)}
-  .fixed{height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--seg);color:var(--red);font-weight:600;font-size:15px}
-  .pf input{text-align:center;padding:0 22px 0 22px}
-  .pf .minus{position:absolute;left:10px;color:var(--red);font-weight:600;pointer-events:none}
-  .pct .field{height:40px}
-  .pct .field input{text-align:center;padding:0 22px 0 8px}
+  .subt{margin-bottom:12px;padding:14px 16px 16px;border-color:rgba(235,194,124,.45);
+    background:linear-gradient(160deg,rgba(235,194,124,.13),rgba(226,121,58,.05) 60%,rgba(255,255,255,.03))}
+  .subt .name{color:var(--gold);font-size:15px}
+  .st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .st div{background:rgba(20,12,9,.4);border-radius:14px;padding:11px 12px}
+  .st span{display:block;color:var(--sec);font-size:13px;margin-bottom:5px}
+  .st strong{font:700 20px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .st .neg{color:var(--amber)}
 
-  .res{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
-  .res .total{font:600 20px/1.1 -apple-system,"SF Pro Display",sans-serif;font-variant-numeric:tabular-nums;word-break:break-all}
-  .res .diff{font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
-  .diff.up{color:var(--green)} .diff.down{color:var(--red)}
+  .result{padding:18px 18px 18px;margin-top:4px;position:relative;overflow:hidden;
+    background:linear-gradient(165deg,rgba(235,194,124,.10),rgba(255,255,255,.035) 55%);border-color:rgba(235,194,124,.3)}
+  .result::before{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(rgba(226,121,58,.35),transparent 70%);pointer-events:none}
+  .result .top{display:flex;flex-direction:column;gap:6px;position:relative}
+  .result .lbl{color:var(--sec);font-size:15px;font-weight:500}
+  .result .big{font:800 clamp(40px,12vw,56px)/1 var(--sans);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+  .result .big.neg{background:none;color:var(--red)}
+  .keep{color:var(--sec);font-size:15px;margin:8px 0 16px;position:relative}
+  .keep b{font:italic 500 17px "Lora",Georgia,serif;color:var(--gold)}
+  .bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06);gap:3px}
+  .bar i{display:block;height:100%;border-radius:5px;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+  .legend{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px;font-size:14px;color:var(--sec)}
+  .legend span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .legend b{font-weight:600;color:var(--label);margin-left:auto;font-variant-numeric:tabular-nums}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .c1{background:linear-gradient(90deg,#FBE3B4,#EBC27C)}.c2{background:#C99A5B}.c3{background:var(--amber)}.c4{background:#5E4632}
 
-  .sub-total{background:var(--card);border-radius:12px;margin-bottom:14px;padding:12px 16px 14px;box-shadow:inset 0 0 0 1.5px var(--blue)}
-  .st-name{font-weight:600;font-size:15px;color:var(--blue);margin-bottom:10px}
-  .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .st-grid div{background:var(--field);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-  .st-grid span{color:var(--sec);font-size:13px}
-  .st-grid strong{font:600 20px/1.1 -apple-system,"SF Pro Display",sans-serif;font-variant-numeric:tabular-nums}
-  .st-grid strong.neg{color:var(--red)}
-  .sum{background:var(--card);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline}
-  .sum span{color:var(--sec)}
-  .sum strong{font:700 28px/1 -apple-system,"SF Pro Display",sans-serif;font-variant-numeric:tabular-nums}
-  .reset{all:unset;display:block;margin:22px auto 0;color:var(--blue);font-size:17px;cursor:pointer;padding:8px}
-  @media (max-width:360px){ .res .total{font-size:17px} }
-  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+  .group{overflow:hidden}
+  .group > *{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;text-align:left;cursor:pointer;transition:background .15s}
+  .group > * + *{box-shadow:inset 0 1px 0 var(--sep)}
+  .group button:active,.group .item:active{background:rgba(235,194,124,.08)}
+  .group .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;color:#1A120C;background:var(--grad);font-weight:700}
+  .group .ico svg{width:16px;height:16px}
+  .group .danger{color:var(--red)}
+  .group .danger .ico{background:rgba(255,122,89,.16);color:var(--red)}
+  .save input{all:unset;flex:1;min-width:0;width:0;font:17px var(--sans);height:52px;caret-color:var(--gold)}
+  .save input::placeholder{color:var(--ter)}
+  .save button{all:unset;color:var(--gold);font-weight:600;cursor:pointer;padding:10px 0 10px 8px}
+
+  .hist .item{justify-content:space-between;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+  .hist .item .t{flex:1;overflow:hidden}
+  .hist .item .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .hist .item small{color:var(--sec);font-size:13px}
+  .hist .item .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gold)}
+  .hist .del{all:unset;width:44px;height:44px;display:grid;place-items:center;color:var(--ter);cursor:pointer;margin-right:-12px;font-size:20px}
+  .empty{color:var(--ter);font-size:15px;justify-content:center;cursor:default!important}
+  @keyframes in{from{opacity:0;transform:translateY(-6px)}}
+
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);
+    background:var(--bar);-webkit-backdrop-filter:saturate(160%) blur(22px);backdrop-filter:saturate(160%) blur(22px);
+    border-top:1px solid rgba(235,194,124,.18);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .dock.hide{transform:translateY(110%)}
+  .dock div{max-width:524px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline}
+  .dock span{color:var(--sec);font-size:15px}
+  .dock strong{font:800 26px/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:9;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#F4ECE0;color:#1A120C;border-radius:16px;padding:12px 18px;display:flex;gap:16px;align-items:center;
+    font-size:15px;font-weight:500;transition:.28s cubic-bezier(.2,.8,.2,1);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{all:unset;color:#B5561E;font-weight:700;cursor:pointer;padding:6px 0}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (max-width:370px){.res .total{font-size:16px}.st strong{font-size:17px}h1,h1 em{font-size:32px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Calcul</h1>
-  <p class="sub">Saisis les montants. Les pourcentages se retirent, tu peux les changer.</p>
+  <h1>Calcul <em>du chantier.</em></h1>
+  <p class="sub">Saisis les montants, tout se calcule en direct.</p>
 
   <div class="head"><span>Montant</span><span>Déduction</span><span>Total</span></div>
   <div id="rows"></div>
 
-  <div class="sum"><span>Total général</span><strong id="grand">0,00 €</strong></div>
-  <button class="reset" id="reset">Tout effacer</button>
+  <section class="result" id="result" aria-live="polite">
+    <div class="top"><span class="lbl">Total général</span><strong class="big" id="grand">0,00 €</strong></div>
+    <p class="keep" id="keep">Saisis un montant pour voir ce qui te reste.</p>
+    <div class="bar" aria-hidden="true"><i class="c1" id="b1"></i><i class="c2" id="b2"></i><i class="c3" id="b3"></i><i class="c4" id="b4"></i></div>
+    <div class="legend">
+      <span><i class="dot c1"></i>Main d’œuvre nette<b id="l1"></b></span>
+      <span><i class="dot c2"></i>Vente nette<b id="l2"></b></span>
+      <span><i class="dot c3"></i>Déductions<b id="l3"></b></span>
+      <span><i class="dot c4"></i>Matos<b id="l4"></b></span>
+    </div>
+  </section>
+
+  <h2>Actions</h2>
+  <div class="group">
+    <label class="save"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h8v12l-4-3-4 3z"/></svg></span><input id="label" placeholder="Nom du chantier" enterkeyhint="done" maxlength="40"><button id="save">Enregistrer</button></label>
+    <button id="share"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2"/></svg></span>Copier le récapitulatif</button>
+    <button id="reset" class="danger"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5"/></svg></span>Tout effacer</button>
+  </div>
+
+  <h2>Calculs enregistrés</h2>
+  <div class="group hist" id="hist"></div>
 </main>
+
+<div class="dock" id="dock"><div><span>Total général</span><strong id="dockv">0,00 €</strong></div></div>
+<div class="toast" id="toast" role="status"><span id="toastt"></span><button id="toastb" hidden>Annuler</button></div>
 
 <script>
 {
@@ -104,82 +177,188 @@ const LINES = [
   {name:"Vente",        pct:12.3, amount:""},
   {name:"Matos",        pct:null, amount:""},
 ];
-const KEY = "calc-pct-v3";
-let saved;
-try { saved = JSON.parse(localStorage.getItem(KEY)) } catch(e) {}
+const KEY = "calc-pct-v3", HKEY = "calc-hist-v1";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch(e) { return null } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch(e) {} };
+const $ = id => document.getElementById(id);
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8) } catch(e) {} };
+
+const saved = load(KEY);
 const amounts = Array.isArray(saved) && saved.length === LINES.length ? saved : LINES.map(l => l.amount);
+const pcts = LINES.map(l => l.pct === null ? null : String(l.pct).replace(".", ","));
+let hist = load(HKEY); if (!Array.isArray(hist)) hist = [];
 
-const eur = n => n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
-const num = s => { const v = parseFloat(String(s).replace(/\s/g,"").replace(",", ".")); return isNaN(v) ? 0 : v; };
-const pcts = LINES.map(l => l.pct === null ? null : String(l.pct));
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(amounts)) } catch(e) {} };
+const fr = n => n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur = n => (n < 0 ? "−" : "") + fr(Math.abs(n)) + " €";
+const num = s => { const v = parseFloat(String(s ?? "").replace(/[\s ]/g,"").replace(",", ".")); return isNaN(v) ? 0 : v; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const root = document.getElementById("rows");
+/* Lignes */
+const root = $("rows"), inputs = [];
 const els = LINES.map((l, i) => {
   const c = document.createElement("section");
   c.className = "card";
   c.innerHTML = `
-    <div class="row">
-      <div class="name">${l.name}</div>
-      <div class="grid">
-        <label class="field"><input inputmode="decimal" aria-label="Montant ${l.name}" placeholder="0"><span class="unit">€</span></label>
-        ${l.pct === null ? `<div class="fixed">− en €</div>` : `<label class="field pf"><span class="minus">−</span><input inputmode="decimal" aria-label="Pourcentage ${l.name}" data-p><span class="unit">%</span></label>`}
-        <div class="res"><div class="total"></div><div class="diff down"></div></div>
-      </div>
+    <div class="name">${l.name}${l.pct === null ? "<small>retiré du total</small>" : ""}</div>
+    <div class="grid">
+      <label class="field"><input inputmode="decimal" enterkeyhint="next" aria-label="Montant ${l.name}" placeholder="0"><span class="unit">€</span></label>
+      ${l.pct === null ? `<div class="tag">− en €</div>` : `<label class="field pf"><span class="minus">−</span><input inputmode="decimal" enterkeyhint="next" aria-label="Pourcentage ${l.name}" data-p><span class="unit">%</span></label>`}
+      <div class="res"><div class="total"></div><div class="diff"></div></div>
     </div>`;
-  const inp = c.querySelector("input");
-  const pi = c.querySelector("[data-p]");
-  if (pi) {
-    pi.value = String(l.pct).replace(".", ",");
-    pi.addEventListener("input", () => { pcts[i] = pi.value; render(); });
-    pi.addEventListener("focus", () => pi.select());
+  const a = c.querySelector("input:not([data-p])"), p = c.querySelector("[data-p]");
+  a.value = amounts[i];
+  a.addEventListener("input", () => { amounts[i] = a.value; render(); });
+  a.addEventListener("blur", () => { if (a.value.trim()) { a.value = fr(num(a.value)); amounts[i] = a.value; store(KEY, amounts); } });
+  inputs.push(a);
+  if (p) {
+    p.value = pcts[i];
+    p.addEventListener("input", () => { pcts[i] = p.value; render(); });
+    inputs.push(p);
   }
-  inp.value = amounts[i];
-  inp.addEventListener("input", () => { amounts[i] = inp.value; render(); });
-  inp.addEventListener("focus", () => inp.select());
   root.appendChild(c);
   if (i === 1) {
     const s = document.createElement("section");
-    s.className = "sub-total";
-    s.innerHTML = `<div class="st-name">Sous-total main d’œuvre + vente</div>
-      <div class="st-grid">
-        <div><span>Total avant déduction</span><strong id="stTot"></strong></div>
-        <div><span>Total déductions</span><strong id="stDed" class="neg"></strong></div>
-      </div>`;
+    s.className = "subt";
+    s.innerHTML = `<div class="name">Sous-total main d’œuvre + vente</div>
+      <div class="st"><div><span>Total avant déduction</span><strong id="stTot"></strong></div>
+      <div><span>Total déductions</span><strong id="stDed" class="neg"></strong></div></div>`;
     root.appendChild(s);
   }
   return c;
 });
+inputs.forEach((inp, k) => {
+  inp.addEventListener("focus", () => setTimeout(() => inp.select(), 0));
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); (inputs[k+1] || inp).focus(); if (!inputs[k+1]) inp.blur(); } });
+});
 
-function render(){
-  let grand = 0, ded = 0, sub = 0;
-  LINES.forEach((l, i) => {
-    const a = num(amounts[i]);
-    let total, diff;
-    if (l.pct === null) { total = -a; diff = 0; }
-    else { diff = a * num(pcts[i]) / 100; total = a - diff; }
-    grand += total;
-    if (l.pct !== null) { ded += diff; sub += a; }
-    els[i].querySelector(".total").textContent = (total < 0 ? "−" : "") + eur(Math.abs(total));
-    els[i].querySelector(".diff").textContent = diff ? "−" + eur(diff) : "";
-  });
-  document.getElementById("stDed").textContent = (ded ? "−" : "") + eur(ded);
-  document.getElementById("stTot").textContent = eur(sub);
-  const g = document.getElementById("grand");
-  g.textContent = (grand < 0 ? "−" : "") + eur(Math.abs(grand));
-  save();
+/* Nombre animé */
+const shown = new Map();
+function animate(el, to){
+  const from = shown.has(el) ? shown.get(el) : to;
+  shown.set(el, to);
+  if (RM || from === to) { el.textContent = eur(to); return; }
+  const t0 = performance.now(), d = 320;
+  const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+    if (shown.get(el) !== to) return;
+    el.textContent = eur(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
-document.getElementById("reset").addEventListener("click", () => {
-  amounts.fill("");
-  LINES.forEach((l, i) => { if (l.pct !== null) pcts[i] = String(l.pct); });
-  els.forEach((c, i) => {
-    c.querySelector("input").value = "";
-    const pi = c.querySelector("[data-p]");
-    if (pi) pi.value = String(LINES[i].pct).replace(".", ",");
+/* Calcul */
+let last = {};
+function compute(){
+  let ded = 0, gross = 0, net = [0,0], matos = 0;
+  const rows = LINES.map((l, i) => {
+    const a = num(amounts[i]);
+    if (l.pct === null) { matos = a; return {a, d:0, t:-a}; }
+    const d = a * num(pcts[i]) / 100;
+    ded += d; gross += a; net[i] = a - d;
+    return {a, d, t:a - d};
   });
+  return {rows, ded, gross, net, matos, grand: net[0] + net[1] - matos};
+}
+function render(){
+  const r = last = compute();
+  r.rows.forEach((x, i) => {
+    animate(els[i].querySelector(".total"), x.t);
+    els[i].querySelector(".diff").textContent = x.d ? "−" + eur(x.d) : "";
+  });
+  animate($("stTot"), r.gross);
+  animate($("stDed"), -r.ded);
+  animate($("grand"), r.grand);
+  animate($("dockv"), r.grand);
+  $("grand").classList.toggle("neg", r.grand < 0);
+  $("dockv").style.cssText = r.grand < 0 ? "background:none;color:var(--red)" : "";
+  const base = r.gross;
+  $("keep").innerHTML = base
+    ? (r.grand >= 0 ? `Tu gardes <b>${Math.round(r.grand / base * 100)} %</b> du montant total.` : `Le matos dépasse ce qui reste.`)
+    : "Saisis un montant pour voir ce qui te reste.";
+  const parts = [r.net[0], r.net[1], r.ded, r.matos].map(v => Math.max(0, v));
+  parts.forEach((v, k) => { $("b" + (k+1)).style.flexGrow = v; $("l" + (k+1)).textContent = eur(v); });
+  store(KEY, amounts);
+}
+
+/* Barre du bas : cachée quand le résultat est visible */
+new IntersectionObserver(([e]) => $("dock").classList.toggle("hide", e.isIntersecting), {threshold:.4}).observe($("result"));
+
+/* Toast */
+let tt;
+function toast(msg, undo){
+  $("toastt").textContent = msg;
+  const b = $("toastb"); b.hidden = !undo; b.onclick = () => { undo(); hideToast(); };
+  $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(hideToast, undo ? 5000 : 2200);
+}
+const hideToast = () => $("toast").classList.remove("on");
+
+/* Remplir les champs */
+function fill(a, p){
+  LINES.forEach((l, i) => { amounts[i] = a[i] ?? ""; if (l.pct !== null) pcts[i] = p[i] ?? String(l.pct).replace(".", ","); });
+  let k = 0;
+  LINES.forEach((l, i) => { inputs[k++].value = amounts[i]; if (l.pct !== null) inputs[k++].value = pcts[i]; });
   render();
+}
+
+/* Enregistrer */
+const lab = $("label");
+$("save").addEventListener("click", e => {
+  e.preventDefault();
+  if (!last.gross && !last.matos) { toast("Saisis un montant avant d’enregistrer."); return; }
+  hist.unshift({n: lab.value.trim() || "Sans nom", d: Date.now(), a: [...amounts], p: [...pcts], g: last.grand});
+  hist = hist.slice(0, 30); store(HKEY, hist); lab.value = ""; lab.blur();
+  drawHist(); buzz(); toast("Calcul enregistré");
 });
+lab.addEventListener("keydown", e => { if (e.key === "Enter") $("save").click(); });
+
+function drawHist(){
+  const h = $("hist");
+  if (!hist.length) { h.innerHTML = `<div class="empty">Aucun calcul enregistré</div>`; return; }
+  h.innerHTML = hist.map((x, i) => `
+    <div class="item" role="button" tabindex="0" data-i="${i}">
+      <div class="t"><div>${esc(x.n)}</div><small>${new Date(x.d).toLocaleDateString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div>
+      <span class="v">${eur(x.g)}</span>
+      <button class="del" data-del="${i}" aria-label="Supprimer ${esc(x.n)}">×</button>
+    </div>`).join("");
+}
+$("hist").addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const i = +del.dataset.del, gone = hist.splice(i, 1)[0];
+    store(HKEY, hist); drawHist(); buzz();
+    toast("Calcul supprimé", () => { hist.splice(i, 0, gone); store(HKEY, hist); drawHist(); });
+    return;
+  }
+  const it = e.target.closest("[data-i]");
+  if (it) {
+    const x = hist[+it.dataset.i]; fill(x.a, x.p); buzz();
+    scrollTo({top:0, behavior: RM ? "auto" : "smooth"}); toast("« " + x.n + " » chargé");
+  }
+});
+$("hist").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.i) e.target.click(); });
+
+/* Copier / partager */
+$("share").addEventListener("click", async () => {
+  const r = compute(), L = [];
+  const n = lab.value.trim(); if (n) L.push(n);
+  LINES.forEach((l, i) => {
+    const x = r.rows[i]; if (!x.a) return;
+    L.push(l.pct === null ? `${l.name} : −${eur(x.a)}` : `${l.name} : ${eur(x.a)} − ${pcts[i]} % (${eur(x.d)}) = ${eur(x.t)}`);
+  });
+  L.push(`Total avant déduction : ${eur(r.gross)}`, `Total déductions : ${eur(r.ded)}`, `Total général : ${eur(r.grand)}`);
+  const text = L.join("\n");
+  try { if (navigator.share) { await navigator.share({text}); return; } } catch(e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); buzz(); toast("Récapitulatif copié"); }
+  catch(e) { toast("Copie impossible ici"); }
+});
+
+/* Tout effacer, avec annulation */
+$("reset").addEventListener("click", () => {
+  const a = [...amounts], p = [...pcts];
+  fill(LINES.map(() => ""), LINES.map(l => l.pct === null ? null : String(l.pct).replace(".", ",")));
+  buzz(); toast("Tout est effacé", () => fill(a, p));
+});
+
+drawHist();
 render();
 }
 </script>
